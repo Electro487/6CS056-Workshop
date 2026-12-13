@@ -70,6 +70,19 @@ class CourseController extends Controller
             ->with('success', 'Course deleted successfully!');
     }
 
+    public function search(Request $request)
+    {
+        $query = $request->input('search');
+
+        $user = $request->user();
+
+        $courses = $user->role === 'admin'
+            ? Course::where('name', 'like', "%{$query}%")->latest()->get()
+            : $user->courses()->where('name', 'like', "%{$query}%")->latest()->get();
+
+        return response()->json($courses);
+    }
+
     private function rules(): array
     {
         return [
